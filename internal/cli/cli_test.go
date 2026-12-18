@@ -6590,3 +6590,41 @@ func TestCopySkillDryRun(t *testing.T) {
 		t.Error("dry-run must not create destination directory")
 	}
 }
+
+func TestCompileSkevalTargetCommand(t *testing.T) {
+	source, err := filepath.Abs(filepath.Join("..", "compiler", "testdata", "skeval", "source", "review-skill"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := t.TempDir()
+	root := NewRootCommand()
+	stdout := &bytes.Buffer{}
+	root.SetArgs([]string{"compile", source, "--target", "skeval", "--spec-author", "independent-eval-team", "-o", out})
+	root.SetOut(stdout)
+	root.SetErr(&bytes.Buffer{})
+	if err := root.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	pin, err := os.ReadFile(filepath.Join(out, "review-skill", "pinned-spec.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"spec_digest=sha256:", "suite_digest=sha256:"} {
+		if !strings.Contains(stdout.String(), want) {
+			t.Fatalf("compile output lacks %q:\n%s", want, stdout.String())
+		}
+	}
+	digest := strings.SplitN(strings.SplitN(stdout.String(), "spec_digest=", 2)[1], "\n", 2)[0]
+	if !strings.Contains(string(pin), digest) {
+		t.Fatalf("printed spec digest %s not in pinned-spec.json %s", digest, pin)
+	}
+	if err := runRoot("compile", source, "--target", "skeval", "-o", t.TempDir()); err == nil || !strings.Contains(err.Error(), "--spec-author") {
+		t.Fatalf("expected missing --spec-author to be refused, got %v", err)
+	}
+	if err := runRoot("compile", source, "--target", "skil", "--spec-author", "x", "-o", t.TempDir()); err == nil {
+		t.Fatal("expected --spec-author with --target skil to be refused")
+	}
+	if err := runRoot("compile", source, "--target", "nope"); err == nil || !strings.Contains(err.Error(), "skil, skeval") {
+		t.Fatalf("unexpected error for unknown target: %v", err)
+	}
+}

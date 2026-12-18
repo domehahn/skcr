@@ -5,7 +5,7 @@ Thank you for your interest in contributing to `skcr`! We welcome bug reports, f
 ## Development Setup
 
 1. **Prerequisites**:
-   - Go 1.23+ installed (`go version`)
+   - Go 1.25+ installed (`go version`)
    - Git 2.30+
 
 2. **Clone and Build**:

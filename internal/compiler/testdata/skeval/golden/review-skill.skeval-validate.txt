@@ -1,0 +1,4 @@
+# output of 'skeval spec validate' (github.com/domehahn/skeval cmd/skeval @ 028689a27e16) on review-skill.spec.json
+spec valid
+spec_digest=sha256:b1a0159330f338cc3e3dc1060a5c30cd3d4f0ab3b251e5c8921dc3d75d55d1ee
+suite_digest=sha256:6b63ee24ffab9db0fdb22da586cd2d4890820abc1ec36ab0b20a43ebb480e1ec

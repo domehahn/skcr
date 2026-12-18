@@ -64,6 +64,10 @@ skcr sync
 skcr compile <skill-or-collection> --target skil [--output .skcr/build/skil]
   → emits native skil skill.yaml and per-scenario eval files with a provenance manifest
 
+skcr compile <skill-or-collection> --target skeval --spec-author <identity> [--output .skcr/build/skeval] [--require-lossless]
+  → emits a canonical skeval.spec/v1 evaluation specification (spec.json) from Eval v2 plus the
+    reviewed contract.yaml/evals, and prints the spec_digest/suite_digest pair for skgate pinned_specs
+
 skcr asps list|show|validate|requirements|coverage
   → authors pinned ASPS v1.0 requirements and source coverage, never PASS/FAIL claims
 
@@ -254,7 +258,7 @@ Platform normalization starts with `sklib/spec/platform.go` and is extended by `
 
 ## Prerequisites
 
-- Go `>= 1.22`
+- Go `>= 1.25`
 - `make` (optional, for `make build` and `make install`)
 
 ## Installation

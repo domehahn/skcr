@@ -1,3 +1,7 @@
+# github.com/domehahn/skeval v0.0.0-20261218120605-028689a27e16
+## explicit; go 1.25.0
+github.com/domehahn/skeval/pkg/canon
+github.com/domehahn/skeval/pkg/spec
 # github.com/domehahn/sklib v0.3.0
 ## explicit; go 1.22
 github.com/domehahn/sklib/spec
