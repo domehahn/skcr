@@ -1,8 +1,9 @@
 module github.com/domehahn/skcr/v2
 
-go 1.23
+go 1.25.0
 
 require (
+	github.com/domehahn/skeval v0.0.0-20261218120605-028689a27e16
 	github.com/domehahn/sklib v0.3.0
 	github.com/flosch/pongo2/v6 v6.0.0
 	github.com/pmezard/go-difflib v1.0.0

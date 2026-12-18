@@ -13,15 +13,18 @@ import (
 )
 
 func newCompileCommand() *cobra.Command {
-	var target, output string
+	var target, output, specAuthor string
 	var requireLossless bool
 	cmd := &cobra.Command{
 		Use:   "compile [skill] <name-or-path>",
 		Short: "Compile source skills into executable assurance artifacts",
 		Args:  cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if target != compiler.Target {
-				return fmt.Errorf("unsupported compile target %q (supported: skil)", target)
+			if target != compiler.Target && target != compiler.SkevalTarget {
+				return fmt.Errorf("unsupported compile target %q (supported: skil, skeval)", target)
+			}
+			if target != compiler.SkevalTarget && specAuthor != "" {
+				return fmt.Errorf("--spec-author is only valid with --target skeval")
 			}
 			input := args[len(args)-1]
 			if len(args) == 2 && args[0] != "skill" {
@@ -36,7 +39,7 @@ func newCompileCommand() *cobra.Command {
 			}
 			absOutput := output
 			if absOutput == "" {
-				absOutput, err = filepath.Abs(filepath.Join(".skcr", "build", compiler.Target))
+				absOutput, err = filepath.Abs(filepath.Join(".skcr", "build", target))
 			} else {
 				absOutput, err = filepath.Abs(absOutput)
 			}
@@ -51,6 +54,17 @@ func newCompileCommand() *cobra.Command {
 				return fmt.Errorf("no source skills found under %s", input)
 			}
 			for _, dir := range dirs {
+				if target == compiler.SkevalTarget {
+					result, err := compiler.CompileSkeval(dir, compiler.SkevalOptions{OutputRoot: absOutput, RequireLossless: requireLossless, CompilerVersion: Version, SpecAuthor: specAuthor})
+					if err != nil {
+						return fmt.Errorf("compile %s: %w", dir, err)
+					}
+					fmt.Fprintf(cmd.OutOrStdout(), "compiled  %s  -> %s\n  spec_digest=%s\n  suite_digest=%s\n", result.SkillName, filepath.Join(result.OutputDir, "spec.json"), result.SpecDigest, result.SuiteDigest)
+					if n := len(result.Manifest.Mapping.Lossy); n > 0 {
+						fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s: %d lossy field(s): %v (use --require-lossless to refuse)\n", result.SkillName, n, result.Manifest.Mapping.Lossy)
+					}
+					continue
+				}
 				result, err := compiler.CompileSkill(dir, compiler.Options{OutputRoot: absOutput, RequireLossless: requireLossless, CompilerVersion: Version})
 				if err != nil {
 					return fmt.Errorf("compile %s: %w", dir, err)
@@ -60,8 +74,9 @@ func newCompileCommand() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&target, "target", compiler.Target, "Compilation target")
-	cmd.Flags().StringVarP(&output, "output", "o", "", "Output root (default: .skcr/build/skil)")
+	cmd.Flags().StringVar(&target, "target", compiler.Target, "Compilation target: skil (native skil artifact) or skeval (skeval.spec/v1 evaluation specification)")
+	cmd.Flags().StringVarP(&output, "output", "o", "", "Output root (default: .skcr/build/<target>)")
+	cmd.Flags().StringVar(&specAuthor, "spec-author", "", "Evaluation spec author identity for --target skeval (must not be an owner or maintainer of the skill)")
 	cmd.Flags().BoolVar(&requireLossless, "require-lossless", false, "Fail if any source semantics cannot be mapped or preserved")
 	cmd.AddCommand(newCompileInspectCommand())
 	return cmd

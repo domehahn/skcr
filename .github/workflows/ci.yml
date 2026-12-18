@@ -72,7 +72,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Verify Determinism
-        run: go test -mod=mod ./internal/compiler/... -run TestCompileSkillDeterministicOutput -v
+        run: go test -mod=mod ./internal/compiler/... -run 'TestCompileSkillDeterministicOutput|TestCompileSkevalDeterministicOutput|TestCompileSkevalGoldenOutput' -v
 
   govulncheck:
     name: Security Vulnerability Scan
